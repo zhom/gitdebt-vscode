@@ -1,0 +1,28 @@
+# Publishes the extension when its version is not in the Visual Studio Marketplace yet: raise the
+# version in package.json and push. The Marketplace trusts this workflow file (trusted publishing), so
+# there is no token to renew. When the file gets another name, change the policy of the publisher on
+# marketplace.visualstudio.com too.
+name: Publish
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [package.json, .github/workflows/publish.yml]
+concurrency: publish
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  marketplace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx vsce publish --oidc --no-dependencies --skip-duplicate
