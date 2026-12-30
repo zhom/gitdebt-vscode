@@ -1,0 +1,121 @@
+{
+  "name": "gitdebt",
+  "displayName": "gitdebt: Dependency Star History",
+  "version": "1.0.0",
+  "description": "Point at a dependency to see the star history, commits and contributors of its GitHub repository. Add charts to a README and repair the ones that no longer load.",
+  "publisher": "gitdebt",
+  "license": "MIT",
+  "author": {
+    "name": "gitdebt",
+    "email": "contact@gitdebt.com",
+    "url": "https://gitdebt.com"
+  },
+  "homepage": "https://gitdebt.com/integrations/vscode",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zhom/gitdebt-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhom/gitdebt-vscode/issues",
+    "email": "contact@gitdebt.com"
+  },
+  "qna": "https://github.com/zhom/gitdebt-vscode/issues",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#ffffff",
+    "theme": "light"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "star history",
+    "github stars",
+    "dependencies",
+    "package.json",
+    "cargo",
+    "pypi",
+    "go modules",
+    "github actions",
+    "readme",
+    "repository health"
+  ],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.web.js",
+  "activationEvents": [
+    "onLanguage:json",
+    "onLanguage:jsonc",
+    "onLanguage:toml",
+    "onLanguage:pip-requirements",
+    "onLanguage:go.mod",
+    "onLanguage:ruby",
+    "onLanguage:xml",
+    "onLanguage:yaml",
+    "onLanguage:github-actions-workflow",
+    "onLanguage:plaintext"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "gitdebt.openReport",
+        "title": "Open the Report of This Repository",
+        "category": "gitdebt"
+      },
+      {
+        "command": "gitdebt.insertChart",
+        "title": "Insert the Star History Chart",
+        "category": "gitdebt",
+        "enablement": "editorLangId == markdown"
+      },
+      {
+        "command": "gitdebt.fixImages",
+        "title": "Repair the README Images That No Longer Load",
+        "category": "gitdebt",
+        "enablement": "editorLangId == markdown"
+      }
+    ],
+    "configuration": {
+      "title": "gitdebt",
+      "properties": {
+        "gitdebt.hover.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show the figures of a dependency when you point at its name."
+        },
+        "gitdebt.hover.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Packages that are private. A name that starts with one of these texts is never sent to gitdebt, for example `@acme/`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "tsc",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/unit/*.test.mts",
+    "build": "node scripts/build.mjs",
+    "package": "npm run check && npm test && npm run build && vsce package --no-dependencies --out build/",
+    "test:editor": "node test/editor/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "~1.100.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0"
+  }
+}
