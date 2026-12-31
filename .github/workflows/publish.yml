@@ -1,7 +1,7 @@
-# Publishes the extension when its version is not in the Visual Studio Marketplace yet: raise the
-# version in package.json and push. The Marketplace trusts this workflow file (trusted publishing), so
-# there is no token to renew. When the file gets another name, change the policy of the publisher on
-# marketplace.visualstudio.com too.
+# Publishes the extension to the Visual Studio Marketplace and to Open VSX when a store does not have
+# its version yet: raise the version in package.json and push. Both stores trust this workflow file
+# (trusted publishing), so there is no token to renew. When the file gets another name, change the policy
+# of the publisher on marketplace.visualstudio.com and the trusted publisher on open-vsx.org too.
 name: Publish
 on:
   workflow_dispatch:
@@ -16,8 +16,18 @@ permissions:
   contents: read
   id-token: write
 jobs:
-  marketplace:
+  publish:
+    name: ${{ matrix.store }}
     runs-on: ubuntu-latest
+    strategy:
+      # One store that refuses must not stop the other.
+      fail-fast: false
+      matrix:
+        include:
+          - store: Visual Studio Marketplace
+            command: npx vsce publish --oidc --no-dependencies --skip-duplicate
+          - store: Open VSX
+            command: npx ovsx publish --trusted-publishing --no-dependencies --skip-duplicate
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -28,4 +38,4 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      - run: npx vsce publish --oidc --no-dependencies --skip-duplicate
+      - run: ${{ matrix.command }}
